@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# ./light [on|off] [conf]   -- reads camera.conf next to it (or [conf] path)
+#   ./light on            -> prints 1   (lamp on, full brightness)
+#   ./light off           -> prints 0   (lamp off)
+#   ./light on mycam.conf -> same, camera read from mycam.conf
+#   WYZ_TIMEOUT=8 ./light on    cap the handshake attempt (default 20 s)
+# Exit code is always 0 (same as the binary); the printed token is the answer:
+#   1 = sent ok, 0 = sent ok, ? reason = send failed / no camera
+cmd=on; conf=""
+case "$1" in on|off) cmd=$1; shift ;; esac
+[ -n "$1" ] && conf=$1
+t0=$(date +%s%3N)
+for try in 1 2 3; do
+    if [ -n "$conf" ]; then out=$(./lght "$cmd" "$conf"); else out=$(./lght "$cmd"); fi
+    [[ "$out" != \?* ]] && break
+    [ "$try" -lt 3 ] && sleep 2
+done
+printf '%s\n' "$out"
+printf '  %s  %sms\n' "$(head -c1 <<<"$out")" "$(( $(date +%s%3N)-t0 ))"
+exit 0

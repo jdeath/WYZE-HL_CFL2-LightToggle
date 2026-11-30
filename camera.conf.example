@@ -1,0 +1,14 @@
+# Wyze Cam Floodlight (HL_CFL2) - the camera lght talks to.
+# key = value.  Values come from wyzevars.py (cloud API); the port from the LAN.
+# Copy this to camera.conf (or point WYZ_CONF at it) and fill the values in:
+#   host  = LAN ip : the camera's local UDP port (lght discover finds the port,
+#           and every successful dial rewrites this line with the one it used)
+#   uid   = TUTK device id          <- from the cloud record
+#   enr   = device "enr" (seed for authKey + DTLS PSK)
+#   mac   = device_mac, no colons
+#   model = HL_CFL2 (floodlight), HL_CAM3P (v3), ...
+host = 192.168.1.10:47399
+uid = REPLACE_ME
+enr = REPLACE_ME
+mac = REPLACE_ME
+model = HL_CFL2

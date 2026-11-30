@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# ./status [conf]  ->  prints ONE line: 1 = lamp on, 0 = lamp off, ? = not read
+# The exit code is always 0 (like the binary); branch on the printed token.
+# [conf] = path to another camera.conf; default ./camera.conf (or $WYZ_CONF).
+# Retries up to 3 tries only when the state could not be read (?), which happens
+# right after a send (the camera needs a moment before it answers again).
+conf="${1:-}"
+t0=$(date +%s%3N)
+for try in 1 2 3; do
+    if [ -n "$conf" ]; then out=$(./lght status "$conf"); else out=$(./lght status); fi
+    [[ "$out" != \?* ]] && break
+    [ "$try" -lt 3 ] && sleep 2
+done
+printf '%s\n' "$out"
+printf '  %s  %sms\n' "$(head -c1 <<<"$out")" "$(( $(date +%s%3N)-t0 ))"
+exit 0
