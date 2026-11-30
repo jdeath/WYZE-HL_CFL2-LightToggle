@@ -1,4 +1,6 @@
-# floodlight — turn the Wyze Cam Floodlight lamp on/off
+# floodlight — turn the Wyze Cam Floodlight V2 lamp on/off
+
+The light of the v2 Wyze Floodlight cannot be changed via normal P1056 calls. This fixes it and does it locally. 100% written with AI (locally hosted Qwen-3.8-Flash-Next)
 
 One small tool, `lght` (Windows: `lght.exe`), that toggles the lamp attached to
 the camera **over the LAN** — TUTK/IOTC + DTLS straight to the camera. No cloud
