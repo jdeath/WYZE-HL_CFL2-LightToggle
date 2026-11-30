@@ -340,6 +340,26 @@ If it stops working, `0xCCAC` is the only thing the camera speaks and pure Pytho
 is not worth starting — the Go binary is already static (`ldd` → "not a dynamic
 executable") and 5.8 MB, which is what makes it usable in a bare container.
 
+## Adding to Home Assistant
+SecKatie's Floodlight switch does not work for the V2 Floodlight. It reports the state of the light (on/off) but will not set it.
+1. Copy lght for your architecture and camera.conf to /share/floodlight
+2. Make a template switch
+```
+command_line:
+  - switch:
+      name: Garage Floodlight
+      command_on: '/share/floodlight/lght -c /share/floodlight/camera.conf on'
+      command_off: '/share/floodlight/lght -c /share/floodlight/camera.conf off'
+```
+
+You can also make a template switch to combine this with SecKatie's wyze integration (https://github.com/SecKatie/ha-wyzeapi). You must do this in the UI Settings->Device and Services->Helpers .
+Make a Template Switch. Make the state be floodlight entity from SecKatie's integration. 
+`{{ states('light.garage_floodlight') }}`
+Actions Turn On: Turn on the command_line switch (garage floodlight as above) and the SecKatie floodlight . We do both so the switch stays in sync when toggling.
+Actions Turn Off: Turn off the command_line switch (garage floodlight as above) and the SecKatie floodlight . We do both so the switch stays in sync when toggling.
+Link it to SecKatie integration device, so it shows in SecKatie's Wyze integration list of entities
+
+
 ## Notes
 
 * `switch` is *last written value* — nothing is stored here. Flip it in the app,
