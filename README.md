@@ -311,7 +311,7 @@ camera rejects the handshake and `lght` reports a connect failure.
 
 ## Adding to Home Assistant
 SecKatie's Floodlight switch does not work for the V2 Floodlight. It reports the state of the light (on/off) but will not set it.
-1. Copy lght for your architecture and camera.conf to /share/floodlight
+1. Copy lght for your architecture and camera.conf to /share/floodlight . If you have an arm machines, you will need to figure out how to compile that.
 2. Make a template switch
 ```
 command_line:
