@@ -373,5 +373,3 @@ The Go binary is the deliverable: static (`ldd` → "not a dynamic executable"),
 * No camera identifiers live in the code: `grep -rn "uid\|enr\|mac\|model" main.go`
   shows only key names, every value comes from `camera.conf`. Copy the folder
   (or point `WYZ_CONF` at another file) for a second camera.
-* The older `light.sh` in the parent folder does the same thing through a separate
-  go2rtc build — this folder is self-contained and supersedes it.
