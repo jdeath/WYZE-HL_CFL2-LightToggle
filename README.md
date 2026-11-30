@@ -309,39 +309,6 @@ network's copy of this file said `47399`. Ways to find it:
 auth path (K10001 vs K10003) inside `pkg/wyze/client.go`. Wrong values → the
 camera rejects the handshake and `lght` reports a connect failure.
 
-### Pure Python? No — and that is why the tool is Go
-
-The camera is reached over DTLS 1.2 with the IOTC/TUTK ciphersuite **`0xCCAC`
-ChaCha20-Poly1305 / ECDHE-PSK / SHA-256** (`pkg/tutk/dtls/cipher.go`,
-`NewTLSEcdhePskWithChacha20Poly1305Sha256`) — that is what the Wyze app offers
-and what the camera answers with.
-
-* Python has no DTLS in the standard library. The pure-Python DTLS stacks that do
-  exist (`python3-dtls`/`Dtls`, `pydtls`, `ptls`) implement **standard suites only**,
-  nothing has `0xCCAC`.
-* Poly1305 is not in `cryptography`/OpenSSL either — they have ChaCha20, not
-  ChaCha20-Poly1305 — so the suite would also be from scratch: ChaCha20 keystream
-  + Poly1305 GHASH + the TLS-1.2 PSK key schedule + the DTLS record layer with
-  sequence numbers/epoch/fragmentation + the flight/retransmission handshake.
-  pion is ~18k lines of Go for the general case; a client trimmed to just this
-  flow is still ~600+ lines of Python, and it cannot be checked against anything
-  but the camera.
-
-The one open question that could change that answer: does the camera also accept
-a **standard** TLS-PSK suite? `WYZ_SUITES` set to anything makes the client offer
-`TLS_ECDHE_PSK_WITH_AES_128_CBC_SHA256` and `TLS_PSK_WITH_AES_128_CBC_SHA256`
-alongside `0xCCAC`:
-
-```sh
-WYZ_SUITES=1 ./lght status     # still prints 1/0 -> camera speaks a standard PSK suite
-```
-
-If that keeps working, a Python client over a real DTLS library becomes worth
-trying (in its own folder, e.g. `wyzetry/pylght/`, so the Go tool stays intact).
-If it stops working, `0xCCAC` is the only thing the camera speaks and pure Python
-is not worth starting — the Go binary is already static (`ldd` → "not a dynamic
-executable") and 5.8 MB, which is what makes it usable in a bare container.
-
 ## Adding to Home Assistant
 SecKatie's Floodlight switch does not work for the V2 Floodlight. It reports the state of the light (on/off) but will not set it.
 1. Copy lght for your architecture and camera.conf to /share/floodlight
@@ -361,6 +328,40 @@ Actions Turn On: Turn on the command_line switch (garage floodlight as above) an
 Actions Turn Off: Turn off the command_line switch (garage floodlight as above) and the SecKatie floodlight . We do both so the switch stays in sync when toggling.
 Link it to SecKatie integration device, so it shows in SecKatie's Wyze integration list of entities
 
+### Pure Python? No — and that is why the tool is Go
+
+The camera is reached over DTLS 1.2 with the IOTC/TUTK ciphersuite **`0xCCAC`
+ChaCha20-Poly1305 / ECDHE-PSK / SHA-256** (`pkg/tutk/dtls/cipher.go`,
+`NewTLSEcdhePskWithChacha20Poly1305Sha256`) — that is what the Wyze app offers
+and what the camera answers with.
+
+* Python has no DTLS in the standard library. The pure-Python DTLS stacks that do
+  exist (`python3-dtls`/`Dtls`, `pydtls`, `ptls`) implement **standard suites only**,
+  nothing has `0xCCAC`.
+* Poly1305 is not in `cryptography`/OpenSSL either — they have ChaCha20, not
+  ChaCha20-Poly1305 — so the suite would also be from scratch: ChaCha20 keystream
+  + Poly1305 GHASH + the TLS-1.2 PSK key schedule + the DTLS record layer with
+  sequence numbers/epoch/fragmentation + the flight/retransmission handshake.
+  pion is ~18k lines of Go for the general case; a client trimmed to just this
+  flow is still ~600+ lines of Python, and it cannot be checked against anything
+  but the camera.
+
+Measured, not theory: the suite is reported under `WYZ_VERBOSE=1` (one line)
+— `negotiated ciphersuite main(client): TLS_ECDHE_PSK_WITH_CHACHA20_POLY1305_SHA256`
+— and adding standard TLS-PSK suites to the offer changes nothing: the camera
+still answers `0xCCAC`. So there is no standard-suite shortcut.
+
+What *is* portable to Python, and already done: Poly1305 is not in
+`cryptography`/OpenSSL, but porting it is ~60 lines. A pure-Python
+ChaCha20-Poly1305 (RFC 9325 — keystream + Poly1305 tag + the DTLS-1.3 nonce
+`write_IV XOR (epoch‖seq)`) was written against `x/crypto` (the exact code this
+binary uses) and matches it byte-for-byte over 8 fixed + 24 random key/AAD/plaintext
+sizes. What would still be missing is the handshake framing around it — pion's
+DTLS record layer, session/connection IDs, EC key schedule — which is the bulk of
+a DTLS stack, so the effort was stopped there rather than spending days on it.
+
+The Go binary is the deliverable: static (`ldd` → "not a dynamic executable"),
+5.8 MB, and runs in a container with no Go and no Python on the path.
 
 ## Notes
 
