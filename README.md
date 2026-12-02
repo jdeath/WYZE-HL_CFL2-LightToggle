@@ -312,7 +312,7 @@ camera rejects the handshake and `lght` reports a connect failure.
 ## Adding to Home Assistant
 SecKatie's Floodlight switch does not work for the V2 Floodlight. It reports the state of the light (on/off) but will not set it.
 1. Copy lght for your architecture and camera.conf to /share/floodlight . If you have an arm machines, you will need to figure out how to compile that.
-2. Make a template switch
+2. Make a command_line switch
 ```
 command_line:
   - switch:
@@ -322,11 +322,10 @@ command_line:
 ```
 
 You can also make a template switch to combine this with SecKatie's wyze integration (https://github.com/SecKatie/ha-wyzeapi). You must do this in the UI Settings->Device and Services->Helpers .
-Make a Template Switch. Make the state be floodlight entity from SecKatie's integration. 
-`{{ states('light.garage_floodlight') }}`
-Actions Turn On: Turn on the command_line switch (garage floodlight as above) and the SecKatie floodlight . We do both so the switch stays in sync when toggling.
-Actions Turn Off: Turn off the command_line switch (garage floodlight as above) and the SecKatie floodlight . We do both so the switch stays in sync when toggling.
-Link it to SecKatie integration device, so it shows in SecKatie's Wyze integration list of entities
+1. Make a Template Switch. Make the state be floodlight entity from SecKatie's integration. `{{ states('light.garage_floodlight') }}`
+1. Actions Turn On: Turn on the command_line switch (garage floodlight as above) and the SecKatie floodlight . We do both so the switch stays in sync when toggling.
+1. Actions Turn Off: Turn off the command_line switch (garage floodlight as above) and the SecKatie floodlight . We do both so the switch stays in sync when toggling.
+1. Link it to SecKatie integration device, so it shows in SecKatie's Wyze integration list of entities
 
 ### Pure Python? No — and that is why the tool is Go
 
