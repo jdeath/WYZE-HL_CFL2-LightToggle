@@ -1,6 +1,6 @@
 # floodlight — turn the Wyze Cam Floodlight V2 (HL_CFL2) lamp on/off
 
-The light of the v2 Wyze Floodlight (HL_CFL2) cannot be turned on/off via normal P1056 calls to the cloud. This repo provides a binary file that has the capability to turn the light on/off and does it locally without the cloud. 100% written with AI (locally hosted Qwen-3.8-Flash-Next)
+The light of the v2 Wyze Floodlight (HL_CFL2) cannot be turned on/off via normal P1056 calls to the cloud. This repo provides a binary file that has the capability to turn the light on/off and does it locally without the cloud once setup. 100% written with AI (locally hosted Qwen-3.8-Flash-Next)
 
 One small tool, `lght` (Windows: `lght.exe`), that toggles the lamp attached to
 the camera **over the LAN** — TUTK/IOTC + DTLS straight to the camera. No cloud
