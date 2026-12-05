@@ -311,7 +311,7 @@ camera rejects the handshake and `lght` reports a connect failure.
 
 ## Adding to Home Assistant
 
-## If you do not use SecKatie's Wyze Integration, make a command_line switch. this will locally poll light status every 60 seconds, no cloud. Unclear how stable it is with constantly polling the light. Testing underway...
+If you do not use SecKatie's Wyze Integration, make a command_line switch. this will locally poll light status every 60 seconds, no cloud. Unclear how stable it is with constantly polling the light. Testing underway...
 ```
 command_line:
   - switch:
