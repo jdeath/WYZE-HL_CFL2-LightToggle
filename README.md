@@ -310,6 +310,19 @@ auth path (K10001 vs K10003) inside `pkg/wyze/client.go`. Wrong values → the
 camera rejects the handshake and `lght` reports a connect failure.
 
 ## Adding to Home Assistant
+
+## If you do not use SecKatie's Wyze Integration, make a command_line switch. this will locally poll light status every 60 seconds, no cloud. Unclear how stable it is with constantly polling the light. Testing underway...
+```
+command_line:
+  - switch:
+      name: Garage Floodlight
+      command_on: '/share/floodlight/lght -c /share/floodlight/camera.conf on'
+      command_off: '/share/floodlight/lght -c /share/floodlight/camera.conf off'
+      command_state: '/share/floodlight/lght -c /share/floodlight/camera.conf status'
+      value_template:  "{{ value | trim == '1' }}"
+      scan_interval: 60
+```
+If you already use SecKatie's Wyze integration, you can integrate this into it to avoid local polling of the light state, since SecKatie is already polling the cloud state
 SecKatie's Floodlight switch does not work for the V2 Floodlight. It reports the state of the light (on/off) but will not set it.
 1. Copy lght for your architecture and camera.conf to /share/floodlight . If you have an arm machines, you will need to figure out how to compile that.
 2. Make a command_line switch
@@ -319,10 +332,11 @@ command_line:
       name: Garage Floodlight
       command_on: '/share/floodlight/lght -c /share/floodlight/camera.conf on'
       command_off: '/share/floodlight/lght -c /share/floodlight/camera.conf off'
+      value_template: "{{ states('light.garage_floodlight') }}"
 ```
 
-You can also make a template switch to combine this with SecKatie's wyze integration (https://github.com/SecKatie/ha-wyzeapi). You must do this in the UI Settings->Device and Services->Helpers .
-1. Make a Template Switch. Make the state be floodlight entity from SecKatie's integration. `{{ states('light.garage_floodlight') }}` where light_garage_floodlight is whatt switch is called in the Wyze Integration page
+Make a template switch to combine this with SecKatie's wyze integration (https://github.com/SecKatie/ha-wyzeapi). You must do this in the UI Settings->Device and Services->Helpers .
+1. Make a Template Switch. Make the state be floodlight entity from SecKatie's integration. `{{ states('light.garage_floodlight') }}` where light_garage_floodlight is what switch is called in the Wyze Integration page
 1. Actions Turn On: Turn on the command_line switch (garage floodlight as above) and the SecKatie floodlight . We do both so the switch stays in sync when toggling.
 1. Actions Turn Off: Turn off the command_line switch (garage floodlight as above) and the SecKatie floodlight . We do both so the switch stays in sync when toggling.
 1. Link it to SecKatie integration device, so it shows in SecKatie's Wyze integration list of entities
